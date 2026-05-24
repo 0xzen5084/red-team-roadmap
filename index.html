@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Team Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --border: #222222;
+  --border2: #2a2a2a;
+  --text: #e8e8e8;
+  --text2: #888;
+  --text3: #555;
+  --green: #00d878;
+  --green-dim: #00d87820;
+  --green-mid: #00d87840;
+  --purple: #a78bfa;
+  --purple-dim: #a78bfa18;
+  --amber: #f59e0b;
+  --amber-dim: #f59e0b18;
+  --coral: #f87171;
+  --coral-dim: #f8717118;
+  --teal: #22d3ee;
+  --teal-dim: #22d3ee18;
+  --red: #ef4444;
+  --red-dim: #ef444418;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.scanline {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 2rem 1.5rem;
+  position: sticky;
+  top: 0;
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+
+.logo span { color: var(--text3); }
+
+.prog-wrap { flex: 1; }
+
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+
+.prog-track {
+  height: 3px;
+  background: var(--border2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 2px;
+  transition: width .4s ease;
+  box-shadow: 0 0 8px var(--green-mid);
+}
+
+.cert-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 2px;
+  white-space: nowrap;
+  display: none;
+}
+
+.cert-badge.show { display: block; animation: pulse 2s infinite; }
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.phase {
+  margin-bottom: 2.5rem;
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  user-select: none;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: border-color .15s;
+}
+
+.phase-header:hover { border-color: var(--border2); }
+
+.phase-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.phase-info { flex: 1; }
+
+.phase-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+.phase-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.phase-stats {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-align: right;
+}
+
+.phase-chev {
+  font-size: 12px;
+  color: var(--text3);
+  transition: transform .2s;
+  margin-left: 8px;
+}
+
+.phase-chev.open { transform: rotate(180deg); }
+
+.phase-body { display: none; }
+.phase-body.open { display: block; }
+
+.topic {
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.topic-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.topic-hdr:hover { background: var(--surface2); }
+
+.topic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  transition: background .2s;
+}
+
+.topic-dot.done { background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+.topic-name {
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.topic-time {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-right: 8px;
+}
+
+.topic-chev {
+  font-size: 11px;
+  color: var(--text3);
+  transition: transform .15s;
+}
+
+.topic-chev.open { transform: rotate(180deg); }
+
+.topic-body {
+  display: none;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.topic-body.open { display: block; }
+
+.sec { margin-top: 14px; }
+
+.sec-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tasks { display: flex; flex-direction: column; gap: 5px; }
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.task-check {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  font-size: 9px;
+}
+
+.task.done .task-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.task-text {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  transition: opacity .15s;
+}
+
+.task.done .task-text {
+  text-decoration: line-through;
+  opacity: .4;
+}
+
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.res {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  text-decoration: none;
+  border-radius: 2px;
+  transition: all .15s;
+}
+
+.res:hover {
+  color: var(--text2);
+  border-color: var(--text3);
+}
+
+.hack-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--purple);
+  background: var(--purple-dim);
+  border-radius: 0 2px 2px 0;
+}
+
+.hack-note-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--purple);
+  letter-spacing: .08em;
+  margin-bottom: 4px;
+}
+
+.hack-note-text {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.cert-target {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  background: var(--green-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green);
+}
+
+.cert-target span { color: var(--text3); margin-right: 8px; }
+
+.skip-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  background: var(--border);
+  color: var(--text3);
+  border-radius: 2px;
+  text-decoration: line-through;
+  margin-left: 4px;
+}
+
+@media (max-width: 600px) {
+  header { padding: 1rem; }
+  main { padding: 1rem; }
+  .header-inner { flex-wrap: wrap; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span>~/</span>red-team-roadmap</div>
+    <div class="prog-wrap">
+      <div class="prog-meta">
+        <span id="prog-label">0 / 0 feladat</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="cert-badge" id="cert-badge">OSCP READY</div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<script>
+const data = [
+  {
+    id: 1,
+    name: "Phase 1 — Foundations",
+    sub: "Hónap 1–3 · Networking + Linux + Python + Crypto",
+    color: "#00d878",
+    colorDim: "#00d87818",
+    cert: null,
+    topics: [
+      {
+        name: "OSI & TCP/IP model",
+        time: "3–4 nap",
+        why: "Nélküle nem érted mi történik a forgalomban",
+        tasks: [
+          "Rajzold le fejből a 7 OSI réteget funkciókkal",
+          "TCP/IP 4 réteges modell vs OSI — hol mappolódnak",
+          "Melyik protokoll melyik rétegen él (HTTP, IP, Ethernet, TCP)",
+          "Mi a különbség PDU, frame, packet, segment, bit között",
+          "Encapsulation folyamat fejből elmagyarázod"
+        ],
+        resources: [
+          {n:"Professor Messer Net+", u:"https://www.professormesser.com/network-plus/n10-008/n10-008-video/"},
+          {n:"Practical Networking YT", u:"https://www.youtube.com/@PracticalNetworking"}
+        ],
+        hack: "Amikor Wireshark-ban fogsz egy csomagot, minden sor egy réteget mutat. Ha nem tudod melyik réteg mit csinál, nem fogod érteni mit látsz egy MITM attack közben."
+      },
+      {
+        name: "IP addressing & subnetting",
+        time: "5–7 nap",
+        why: "Minden pentest scope és routing ezen múlik",
+        tasks: [
+          "IPv4 osztályok (A/B/C) és private range-ek fejből",
+          "CIDR notáció — /24, /16, /8 mit jelent",
+          "Subnet mask → network/host split kiszámolása",
+          "Adott /26-ból: network addr, broadcast, usable hosts",
+          "Subnettingpractice.com-on 20 feladatot megcsinálsz",
+          "VLSM alapok — miért fontos pentest scope-nál"
+        ],
+        resources: [
+          {n:"Subnetting practice", u:"https://subnettingpractice.com"},
+          {n:"Professor Messer", u:"https://www.professormesser.com/network-plus/n10-008/n10-008-video/"},
+          {n:"Sunny Classroom YT", u:"https://www.youtube.com/@SunnyClassroom"}
+        ],
+        hack: "Nmap-ban a 192.168.1.0/24 rangot scanned — ha nem érted a CIDR-t, nem tudod mikor scanelsz véletlenül out-of-scope IP-ket. Pentest megbízásnál ez jogi probléma."
+      },
+      {
+        name: "TCP & UDP mélyen",
+        time: "3–4 nap",
+        why: "Exploit és C2 forgalom ezen alapul",
+        tasks: [
+          "TCP three-way handshake (SYN/SYN-ACK/ACK) fejből",
+          "TCP flags: SYN, ACK, FIN, RST, PSH, URG — mire jók",
+          "TCP vs UDP különbség és mikor melyiket használják",
+          "Wireshark-ban fogj el egy TCP handshake-et és azonosítsd a flageket",
+          "Port fogalma — well-known (0-1023), registered, dynamic",
+          "Nmap SYN scan vs TCP connect scan különbség"
+        ],
+        resources: [
+          {n:"Wireshark letöltés", u:"https://www.wireshark.org/download.html"},
+          {n:"TCP/IP Guide", u:"http://www.tcpipguide.com/free/t_TCPIPOverviewandHistory.htm"}
+        ],
+        hack: "Nmap -sS (SYN scan) azért stealth, mert sosem fejezi be a handshake-et — RST-vel megszakítja. Ha nem érted a handshake-et, nem érted miért nem logol sok IDS."
+      },
+      {
+        name: "DNS — hogyan működik valójában",
+        time: "3–4 nap",
+        why: "DNS poisoning, subdomain enum, C2 channel mind erre épül",
+        tasks: [
+          "DNS resolution folyamat: recursive vs iterative",
+          "Record típusok: A, AAAA, MX, CNAME, TXT, NS, PTR",
+          "nslookup és dig parancsok használata",
+          "Zone transfer próba (dig axfr) — mikor sikerül",
+          "Reverse DNS lookup (PTR record) — mire jó recon-ban",
+          "DNS-over-HTTPS és miért számít evasion szempontból"
+        ],
+        resources: [
+          {n:"HTB Academy: DNS", u:"https://academy.hackthebox.com/course/preview/information-gathering-web-edition"},
+          {n:"DNS Dumpster", u:"https://dnsdumpster.com"},
+          {n:"dig man page", u:"https://linux.die.net/man/1/dig"}
+        ],
+        hack: "Zone transfer (AXFR) rosszul konfigurált szerveren az összes subdomain-t kiadja — ez OSINT arany. Subdomain enum (amass, subfinder) is DNS query-kre épül."
+      },
+      {
+        name: "HTTP & HTTPS részletesen",
+        time: "4–5 nap",
+        why: "Web hacking 90%-a HTTP protokoll ismeretén múlik",
+        tasks: [
+          "HTTP metódusok: GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD",
+          "Request és response struktúra fejből (headers, body, status codes)",
+          "Status code-ok: 200, 301, 302, 400, 401, 403, 404, 500",
+          "Cookie-k, session-ök és hogyan működik auth HTTP-ben",
+          "HTTPS — TLS handshake lépései nagyvonalakban",
+          "Burp Suite proxy-n keresztül első HTTP request elfogása",
+          "HTTP/2 alapok — multiplexing, header compression"
+        ],
+        resources: [
+          {n:"PortSwigger Web Academy", u:"https://portswigger.net/web-security"},
+          {n:"MDN HTTP docs", u:"https://developer.mozilla.org/en-US/docs/Web/HTTP"},
+          {n:"Burp Suite Community", u:"https://portswigger.net/burp/communitydownload"}
+        ],
+        hack: "Burp Suite Proxy az amit minden web pentester használ — HTTP kéréseket fogja el és módosítja. Ha nem érted a HTTP request anatómiáját, nem fogod érteni mit változtatsz."
+      },
+      {
+        name: "Linux mastery",
+        time: "7–10 nap",
+        why: "Kali Linux a platform, parancssor az eszköz",
+        tasks: [
+          "Kali vagy Parrot telepítés (VM vagy natív)",
+          "File permissions: chmod, chown, sticky bit, SUID/SGID",
+          "Users & groups: /etc/passwd, /etc/shadow, sudo",
+          "Bash scripting: loops, conditionals, functions, pipes",
+          "grep, awk, sed, cut — szövegmanipuláció",
+          "Processes: ps, top, kill, nice, cron, systemd",
+          "Networking tools: ss, netstat, ip, ifconfig",
+          "Saját bash recon scriptet írsz"
+        ],
+        resources: [
+          {n:"OverTheWire: Bandit", u:"https://overthewire.org/wargames/bandit/"},
+          {n:"HTB Academy: Linux Fundamentals", u:"https://academy.hackthebox.com/course/preview/linux-fundamentals"},
+          {n:"Ryan's Bash Tutorial", u:"https://ryanstutorials.net/bash-scripting-tutorial/"}
+        ],
+        hack: "Minden exploit, minden tool, minden post-exploitation parancssorból megy. Ha a Linux nem reflex, minden egyes lépésnél lassulsz. Ez az alap aminél nincs skipolás."
+      },
+      {
+        name: "Python scripting",
+        time: "7–10 nap",
+        why: "Saját tool-ok, automáció, exploit módosítás",
+        tasks: [
+          "requests — HTTP kérések küldése és válasz parse-olása",
+          "socket — raw TCP/UDP kapcsolatok",
+          "subprocess — rendszerparancsok futtatása Pythonból",
+          "argparse — CLI tool-ok készítése",
+          "regex — pattern matching exploit outputokból",
+          "Saját port scanner megírása socket-tel",
+          "Saját HTTP brute forcer megírása requests-szel",
+          "Exploit kód (Python 2→3) migrálása és módosítása"
+        ],
+        resources: [
+          {n:"Automate the Boring Stuff", u:"https://automatetheboringstuff.com/"},
+          {n:"Black Hat Python (könyv)", u:"https://nostarch.com/black-hat-python2E"},
+          {n:"HackerRank Python", u:"https://www.hackerrank.com/domains/python"}
+        ],
+        hack: "ExploitDB-n sok exploit Pythonban van. Ha nem tudod módosítani (IP, port, payload), nem tudod futtatni saját célpontra. Ez az egyik leggyakoribb junior akadály."
+      },
+      {
+        name: "Crypto alapok",
+        time: "4–5 nap",
+        why: "Hash cracking, TLS bypass, JWT támadások mind erre épülnek",
+        tasks: [
+          "Symmetric encryption: AES (CBC, CTR, GCM mode különbségek)",
+          "Asymmetric: RSA működése nagyvonalakban, kulcspár generálás",
+          "Hashing: MD5, SHA1, SHA256, bcrypt — miért más a salted hash",
+          "PKI & certificates: CA, cert chain, self-signed cert",
+          "Encoding vs encryption különbség (Base64, hex)",
+          "JWT struktúra: header.payload.signature — hol van a hiba"
+        ],
+        resources: [
+          {n:"CryptoHack", u:"https://cryptohack.org"},
+          {n:"JWT.io", u:"https://jwt.io"}
+        ],
+        hack: "Hashcat-tel hash-t törsz — de csak ha tudod mi a hash típusa (MD5 vs bcrypt teljesen más). JWT none algorithm attack-nál a signature-t ürítod — de csak ha érted a struktúrát."
+      },
+      {
+        name: "Wireshark komolyan",
+        time: "4–5 nap",
+        why: "Packet analysis forensics és network attack mögött van",
+        tasks: [
+          "Interface kiválasztás és capture filter beállítása",
+          "Display filter szintaxis: ip.addr, tcp.port, http, dns",
+          "Follow TCP stream — teljes session rekonstrukció",
+          "HTTP credentials kiszedése cleartext forgalomból",
+          "DNS query-k azonosítása és domain-ek kinyerése",
+          "Suspicious forgalom felismerése (port scan pattern)",
+          "Export objects (HTTP) — fájlok kinyerése forgalomból",
+          "Egy .pcap fájl elemzése (PicoCTF / HTB forensics)"
+        ],
+        resources: [
+          {n:"Wireshark docs", u:"https://www.wireshark.org/docs/"},
+          {n:"PicoCTF forensics", u:"https://play.picoctf.org"},
+          {n:"HTB Sherlocks", u:"https://app.hackthebox.com/sherlocks"}
+        ],
+        hack: "Ha saját C2 traffic-et vizsgálsz, látod miben 'tűnik el' a forgalmad. Ha a kliens megkérdezi 'mit csináltál a hálózaton', Wireshark-kal tudod bizonyítani."
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Phase 2 — Web Hacking + Network Pentesting",
+    sub: "Hónap 4–7 · OWASP + Burp + Nmap + Metasploit",
+    color: "#a78bfa",
+    colorDim: "#a78bfa18",
+    cert: "eJPT",
+    topics: [
+      {
+        name: "Burp Suite mastery",
+        time: "5–7 nap",
+        why: "Ez a web pentester swiss army knife-ja",
+        tasks: [
+          "Proxy setup — browser-ből minden forgalom Burp-ön megy",
+          "Intercept, forward, drop — request módosítás",
+          "Repeater — manuális request replay és módosítás",
+          "Intruder — automated fuzzing (Sniper, Battering ram, Pitchfork)",
+          "Decoder — Base64, URL encode/decode, hash",
+          "Comparer — két response összehasonlítása",
+          "Scanner (Community limitált) — passive findings",
+          "FoxyProxy beállítása Firefox-ban"
+        ],
+        resources: [
+          {n:"PortSwigger Burp Academy", u:"https://portswigger.net/burp/documentation/desktop/getting-started"},
+          {n:"Burp Suite Community", u:"https://portswigger.net/burp/communitydownload"}
+        ],
+        hack: "Minden web vulnnál Burp-ben módosítod a requestet. SQLi-nél a paramétert, XSS-nél a value-t, IDOR-nál az ID-t. Nélküle manuálisan lehetetlen."
+      },
+      {
+        name: "SQL Injection",
+        time: "5–7 nap",
+        why: "Minden OWASP lista tetején van, máig működik",
+        tasks: [
+          "Error-based SQLi — hibaüzenetből DB info kinyerése",
+          "Union-based SQLi — UNION SELECT adatok kinyerésére",
+          "Blind SQLi — Boolean-based (true/false response)",
+          "Time-based blind SQLi — SLEEP() alapú",
+          "sqlmap alaphasználat: -u, --dbs, --tables, --dump",
+          "sqlmap bypass: --tamper, --level, --risk",
+          "PortSwigger: mind a 18 SQLi lab elvégzése",
+          "WAF bypass technikák alapjai"
+        ],
+        resources: [
+          {n:"PortSwigger: SQL Injection", u:"https://portswigger.net/web-security/sql-injection"},
+          {n:"HackTricks SQLi", u:"https://book.hacktricks.xyz/pentesting-web/sql-injection"},
+          {n:"sqlmap docs", u:"https://sqlmap.org/"}
+        ],
+        hack: "Login form mögött DB van. Ha az input nincs sanitizálva: ' OR 1=1-- és bent vagy. sqlmap-pal automatizálva: database dump percek alatt. Ez még 2024-ben is működik éles rendszereken."
+      },
+      {
+        name: "XSS — Cross-Site Scripting",
+        time: "4–5 nap",
+        why: "Cookie theft, session hijacking, phishing alap",
+        tasks: [
+          "Reflected XSS — URL paraméterből visszatükrözött payload",
+          "Stored XSS — DB-ben tárolt, minden látogatónak fut",
+          "DOM-based XSS — client-side JS manipuláció",
+          "Cookie theft payload: document.cookie exfil",
+          "PortSwigger XSS labek — mind elvégzése",
+          "CSP (Content Security Policy) bypass alapok",
+          "XSS → CSRF kombináció"
+        ],
+        resources: [
+          {n:"PortSwigger: XSS", u:"https://portswigger.net/web-security/cross-site-scripting"},
+          {n:"XSS cheatsheet", u:"https://portswigger.net/web-security/cross-site-scripting/cheat-sheet"}
+        ],
+        hack: "Stored XSS admin panelen = admin cookie tied. Azzal megszemélyesíted az admint. Bug bounty-n a stored XSS admin-on critical-nak számít, $5k–$50k range."
+      },
+      {
+        name: "IDOR, SSRF, XXE, SSTI",
+        time: "6–8 nap",
+        why: "Ezek a leggyakoribb high/critical bug bounty findingek",
+        tasks: [
+          "IDOR: user ID-t módosítasz → más user adatait éred el",
+          "SSRF: szerver old meg az URL-t → belső hálózat elérés",
+          "SSRF → AWS metadata endpoint (169.254.169.254)",
+          "XXE: XML entitás injekció → /etc/passwd olvasás",
+          "SSTI: template engine injekció → RCE (Jinja2, Twig)",
+          "PortSwigger SSRF labek végig",
+          "PortSwigger SSTI labek végig",
+          "OAuth misconfiguration — redirect_uri manipuláció"
+        ],
+        resources: [
+          {n:"PortSwigger: SSRF", u:"https://portswigger.net/web-security/ssrf"},
+          {n:"PortSwigger: SSTI", u:"https://portswigger.net/web-security/server-side-template-injection"},
+          {n:"HackTricks web", u:"https://book.hacktricks.xyz/pentesting-web"}
+        ],
+        hack: "SSRF cloud-ban arany: a szerver lekéri a saját metadata endpoint-ját → kapsz IAM credentials-t → AWS-ben admin. Sok cloud pentest így kezdődik."
+      },
+      {
+        name: "Nmap teljes feature set",
+        time: "3–4 nap",
+        why: "Minden pentest recon-nal kezdődik",
+        tasks: [
+          "SYN scan (-sS), TCP connect (-sT), UDP scan (-sU)",
+          "Service version detection (-sV) és OS detection (-O)",
+          "NSE scripts: --script=default, vuln, safe",
+          "Output formátumok: -oN, -oX, -oG, -oA",
+          "Timing templates: -T1 (paranoid) → -T5 (insane)",
+          "Host discovery: -sn ping sweep, -Pn skip ping",
+          "Firewall evasion: -f fragmentation, --source-port, decoy"
+        ],
+        resources: [
+          {n:"Nmap book (ingyenes)", u:"https://nmap.org/book/"},
+          {n:"HTB Academy: Nmap", u:"https://academy.hackthebox.com/course/preview/network-enumeration-with-nmap"}
+        ],
+        hack: "nmap -sV -sC -p- -oA scan target — ez az alap amit mindig futtatasz. Az -oA menti XML-be is, amit aztán más toolok olvasnak. NSE vuln script-ek közvetlenül találnak CVE-ket."
+      },
+      {
+        name: "Metasploit Framework",
+        time: "4–5 nap",
+        why: "Exploit framework, post-exploitation swiss knife",
+        tasks: [
+          "msfconsole alapok: search, use, info, show options",
+          "RHOSTS, LHOST, LPORT, PAYLOAD beállítása",
+          "meterpreter shell: upload, download, getsystem, hashdump",
+          "Auxiliary modules: scannerek, bruteforce-ok",
+          "Post-exploitation modulok: enum_shares, enum_logged_on_users",
+          "msfvenom: payload generálás különböző formátumokba",
+          "Multi/handler beállítása reverse shell fogadáshoz"
+        ],
+        resources: [
+          {n:"HTB Academy: Metasploit", u:"https://academy.hackthebox.com/course/preview/using-the-metasploit-framework"},
+          {n:"Metasploit Unleashed", u:"https://www.offensive-security.com/metasploit-unleashed/"}
+        ],
+        hack: "OSCP-n NEM használhatsz Metasploitot (1 exploit kivételével). Tehát megtanulod hogy értsd, de utána manuálisan kell mindent. Ez az OSCP egyik fő kihívása."
+      },
+      {
+        name: "Password attacks",
+        time: "3–4 nap",
+        why: "Credential-ök az összes attack path-ban kulcsszerep",
+        tasks: [
+          "Hashcat módok: -m 0 (MD5), -m 1000 (NTLM), -m 1800 (sha512crypt)",
+          "Attack típusok: dictionary (-a 0), brute force (-a 3), rule-based (-a 0 -r)",
+          "Wordlist-ek: rockyou.txt, SecLists — mikor melyik",
+          "John the Ripper — mikor jobb mint Hashcat",
+          "Hydra: HTTP, SSH, FTP, RDP brute force",
+          "Credential stuffing fogalma és hogyan védik ki",
+          "Pass-the-Hash — NTLM hash direktben használva"
+        ],
+        resources: [
+          {n:"Hashcat wiki", u:"https://hashcat.net/wiki/"},
+          {n:"SecLists", u:"https://github.com/danielmiessler/SecLists"},
+          {n:"CrackStation", u:"https://crackstation.net/"}
+        ],
+        hack: "NTLM hash-t nem kell cracked — Pass-the-Hash-sel direktben autentikálsz AD-ban. Ez az egyik leggyakoribb lateral movement technika Windows hálózatokon."
+      },
+      {
+        name: "HTB boxok + eJPT vizsga",
+        time: "4–6 hét",
+        why: "Elmélettől az éles practice-ig",
+        tasks: [
+          "HTB Starting Point: Tier 0 és Tier 1 végig",
+          "15–20 HTB Easy/Medium box (TryHackMe JR path párhuzamosan)",
+          "Minden boxhoz saját writeup a saját szavakkal",
+          "INE eJPT free course végig",
+          "eJPT vizsga letétele",
+          "IppSec videók: solved box után nézd meg hogyan csinálja ő"
+        ],
+        resources: [
+          {n:"HTB Starting Point", u:"https://app.hackthebox.com/starting-point"},
+          {n:"INE eJPT free", u:"https://my.ine.com/CyberSecurity/learning-paths/61f1e35e-a429-4501-b4fc-3e66e4c04f0f/penetration-testing-student"},
+          {n:"IppSec YouTube", u:"https://www.youtube.com/@ippsec"},
+          {n:"TryHackMe JR Path", u:"https://tryhackme.com/path/outline/jrpenetrationtester"}
+        ],
+        hack: "eJPT az első papír ami mutatja hogy nem csak elméletben vagy benne. Kicsi, de valódi pentest scenariók. Állásinterjún jó conversation starter ha nincs más még."
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "Phase 3 — Active Directory",
+    sub: "Hónap 8–11 · A legtöbb corporate pentest ide vezet",
+    color: "#f59e0b",
+    colorDim: "#f59e0b18",
+    cert: "OSCP",
+    topics: [
+      {
+        name: "AD struktúra és enumeration",
+        time: "5–7 nap",
+        why: "Blind vagy BloodHound nélkül AD-ban",
+        tasks: [
+          "AD komponensek: domain, forest, trust, OU, GPO",
+          "Kerberos authentication flow: TGT, TGS, service ticket",
+          "LDAP query-k: Get-ADUser, Get-ADGroup, Get-ADComputer",
+          "PowerView: Get-DomainUser, Find-LocalAdminAccess, Get-DomainTrust",
+          "BloodHound + SharpHound setup és data collection",
+          "BloodHound-ban: Shortest Path to Domain Admin megtalálása",
+          "AD Users & Computers — mit mutat, hogyan olvasod"
+        ],
+        resources: [
+          {n:"HTB Academy: Active Directory", u:"https://academy.hackthebox.com/course/preview/active-directory-enumeration-attacks"},
+          {n:"TCM: Practical Ethical Hacking", u:"https://academy.tcm-sec.com/p/practical-ethical-hacking-the-complete-course"},
+          {n:"BloodHound docs", u:"https://bloodhound.readthedocs.io"}
+        ],
+        hack: "BloodHound vizuálisan mutatja az attack path-t Domain Admin-ig. Nélküle napokat töltenél kézzel enumerálva amit BloodHound másodpercek alatt megmutat."
+      },
+      {
+        name: "Kerberoasting & AS-REP Roasting",
+        time: "3–4 nap",
+        why: "A legelterjedtebb AD credential attack",
+        tasks: [
+          "Kerberoasting elve: SPN-es account TGS ticketje offline crack-elhető",
+          "GetSPN / Invoke-Kerberoast — TGS hash kinyerése",
+          "Hashcat -m 13100 (Kerberos TGS) crack",
+          "AS-REP Roasting: pre-auth disabled userek TGT-je crackelhető",
+          "GetNPUsers.py (Impacket) — AS-REP hash dump",
+          "Védekezés: miért fontos a strong password policy SPN accountoknál"
+        ],
+        resources: [
+          {n:"TCM: Practical AD (YT)", u:"https://www.youtube.com/watch?v=pKtDpQ3S4Y4"},
+          {n:"Impacket examples", u:"https://github.com/fortra/impacket/tree/master/examples"},
+          {n:"HarmJ0y blog", u:"https://blog.harmj0y.net/"}
+        ],
+        hack: "Kerberoasting-nál nincs szükség admin jogra. Bármelyik domain user le tudja kérni SPN-es account TGS ticketjét. Ha a service account jelszava gyenge: game over."
+      },
+      {
+        name: "Pass-the-Hash, Pass-the-Ticket, DCSync",
+        time: "4–5 nap",
+        why: "Lateral movement és DA ezeken múlik",
+        tasks: [
+          "Pass-the-Hash: NTLM hash direktben auth-ra használva",
+          "Mimikatz: sekurlsa::logonpasswords — LSASS-ból credential dump",
+          "CrackMapExec / NetExec: PTH-vel lateral movement egész hálózaton",
+          "Pass-the-Ticket: Kerberos ticket ellopás és újrafelhasználás",
+          "DCSync: lsadump::dcsync — DA jog nélkül hash dump DC-ről",
+          "Token impersonation: Mimikatz token::elevate",
+          "Saját AD lab: Windows Server 2019 eval + 2 Windows 10 kliens"
+        ],
+        resources: [
+          {n:"Mimikatz wiki", u:"https://github.com/gentilkiwi/mimikatz/wiki"},
+          {n:"CrackMapExec wiki", u:"https://wiki.porchetta.industries"},
+          {n:"Windows Server 2019 Eval", u:"https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2019"}
+        ],
+        hack: "DCSync-kel a Domain Admin krbtgt hash-ét kinyered → Golden Ticket. Ez a 'forever' persistence AD-ban — újraindítás után is működik, mindent elér a domainen."
+      },
+      {
+        name: "Golden & Silver Ticket, Delegation",
+        time: "3–4 nap",
+        why: "Persistence és privilege escalation haladó szinten",
+        tasks: [
+          "Golden Ticket: krbtgt hash-ből tetszőleges TGT generálás",
+          "Silver Ticket: service account hash-ből service ticket generálás",
+          "Mimikatz kerberos::golden és kerberos::silver parancsok",
+          "Unconstrained delegation: machine ticket dump → DA impersonation",
+          "Constrained delegation abuse — S4U2Self / S4U2Proxy",
+          "ADCS (AD Certificate Services): ESC1–ESC8 attack paths",
+          "PrinterBug / SpoolSample — authentication coercion"
+        ],
+        resources: [
+          {n:"PayloadsAllTheThings AD", u:"https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Methodology%20and%20Resources/Active%20Directory%20Attack.md"},
+          {n:"Certified Pre-Owned (ADCS)", u:"https://posts.specterops.io/certified-pre-owned-d95910965cd2"}
+        ],
+        hack: "ADCS ESC1: normál domain user kérhet Domain Admin nevére certificate-et → ldap auth-nál DA jog. Sok szervezetnél AD CS telepítve van és rosszul konfigurálva."
+      },
+      {
+        name: "Windows post-exploitation",
+        time: "4–5 nap",
+        why: "Bent vagy — most kell tartani és terjeszkedni",
+        tasks: [
+          "UAC bypass technikák (fodhelper, eventvwr, dll hijack)",
+          "LSASS dump: Mimikatz, procdump, comsvcs.dll módszer",
+          "DPAPI: Chrome saved passwords, credential manager dump",
+          "Scheduled tasks persistence: schtasks /create",
+          "Registry run key persistence",
+          "WMI lateral movement: wmiexec.py",
+          "Living off the Land binaries (LOLBins): certutil, bitsadmin, mshta"
+        ],
+        resources: [
+          {n:"LOLBAS project", u:"https://lolbas-project.github.io/"},
+          {n:"Ired.team notes", u:"https://www.ired.team"},
+          {n:"HTB Academy: Windows Privilege Escalation", u:"https://academy.hackthebox.com/course/preview/windows-privilege-escalation"}
+        ],
+        hack: "LOLBins: a rendszeren lévő beépített Windows toolokkal végzed az attackot → nincs malware drop → AV nem riaszt. certutil.exe-vel fájlt töltesz le, mshta.exe-vel kódot futtatsz."
+      },
+      {
+        name: "HTB Pro Lab + OSCP prep",
+        time: "8–12 hét",
+        why: "Ez a valódi teszt — minden tudásodat összerakod",
+        tasks: [
+          "HTB Pro Lab: Dante vagy Offshore végig",
+          "TJ Null OSCP lista: 40+ PG Practice box",
+          "OffSec PEN-200 course végig (ha megvetted)",
+          "Buffer overflow modul: 32-bit Windows stack BO fejből",
+          "2 teljes mock exam: 24 óra, doc nélkül, solo",
+          "OSCP vizsga letétele",
+          "Vizsga után: report megírása (ez is értékelve van)"
+        ],
+        resources: [
+          {n:"HTB Pro Labs", u:"https://app.hackthebox.com/prolabs"},
+          {n:"TJ Null OSCP lista", u:"https://docs.google.com/spreadsheets/d/1dwSMIAPIam0PuRBkCiDI88pU3yzrqqHkDtBngUHNCw8"},
+          {n:"OffSec PEN-200", u:"https://www.offsec.com/courses/pen-200/"},
+          {n:"PG Practice", u:"https://portal.offensive-security.com/labs/practice"}
+        ],
+        hack: "OSCP-n nincs Google, nincs AI, nincs Metasploit (1 kivétellel). 24 óra, 5 gép, manuálisan. Ha idejutsz és megvan: a piacon ez az egyik legjobb szignál hogy tényleg értesz hozzá."
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "Phase 4 — Red Team & Evasion",
+    sub: "Hónap 12–18 · C2, malware dev, EDR bypass",
+    color: "#f87171",
+    colorDim: "#f8717118",
+    cert: "CRTO",
+    topics: [
+      {
+        name: "C2 framework setup",
+        time: "5–7 nap",
+        why: "Red team = C2-vel operálsz, nem standalone exploit-okkal",
+        tasks: [
+          "Havoc C2 vagy Sliver telepítése és konfigurálása",
+          "Listener types: HTTP, HTTPS, DNS — mikor melyik",
+          "Stageless vs staged payload különbség",
+          "Első beacon: Windows VM visszacsatlakozik a C2-höz",
+          "C2 agent comandok: screenshot, keylog, upload, download",
+          "Sleep és jitter beállítása — miért számít detekciónál",
+          "Multi-operator setup — teamserver koncepció"
+        ],
+        resources: [
+          {n:"Havoc C2 GitHub", u:"https://github.com/HavocFramework/Havoc"},
+          {n:"Sliver C2 GitHub", u:"https://github.com/BishopFox/sliver"},
+          {n:"C2 Matrix (összehasonlítás)", u:"https://www.thec2matrix.com/"}
+        ],
+        hack: "Cobalt Strike az iparági standard ($3500/év), de Havoc/Sliver ingyenes és egyre több red team használja. A logika ugyanaz — értsd meg egyikben, átviszel másikba."
+      },
+      {
+        name: "Shellcode & process injection",
+        time: "7–10 nap",
+        why: "AV/EDR bypass itt kezdődik",
+        tasks: [
+          "Shellcode alapok: msfvenom -f c raw shellcode generálás",
+          "Egyszerű C shellcode loader: VirtualAlloc + memcpy + CreateThread",
+          "Process injection: OpenProcess + VirtualAllocEx + WriteProcessMemory + CreateRemoteThread",
+          "Reflective DLL injection elve és implementáció",
+          "Process hollowing: legitim process elindítása + code csere",
+          "AMSI bypass: AmsiScanBuffer patch memory-ban",
+          "ETW patching: EtwEventWrite return 0"
+        ],
+        resources: [
+          {n:"Sektor7: Malware Dev Essentials", u:"https://institute.sektor7.net/"},
+          {n:"MalDev Academy", u:"https://maldevacademy.com"},
+          {n:"VX-Underground", u:"https://vx-underground.org"}
+        ],
+        hack: "AMSI bypass nélkül PowerShell scriptjeid azonnal detektálva. ETW patch nélkül az EDR látja minden .NET method hívásod. Ez a két bypass az alap amit minden loader-be bele kell rakni."
+      },
+      {
+        name: "AV/EDR evasion",
+        time: "7–10 nap",
+        why: "Éles környezetben EDR van, nem csak Defender",
+        tasks: [
+          "Signature detection: strings obfuscation, XOR encode payload",
+          "Heuristic evasion: sleep + check sandbox artifacts",
+          "Direct syscalls: SysWhispers2 integráció C loader-be",
+          "Indirect syscalls: ROP-based syscall — miért jobb",
+          "Sleep obfuscation: Ekko / Foliage technikák",
+          "Tesztelés: Defender, Kaspersky, CrowdStrike Falcon trial",
+          "Antisandbox: CPUID check, user interaction check, uptime check"
+        ],
+        resources: [
+          {n:"SysWhispers2", u:"https://github.com/jthuraisamy/SysWhispers2"},
+          {n:"Ekko sleep obfuscation", u:"https://github.com/Cracked5pider/Ekko"},
+          {n:"Antisandbox techniques", u:"https://evasions.checkpoint.com/"}
+        ],
+        hack: "Direct syscall-lal kikerülod a user-mode API hook-ot amit az EDR használ. Indirect syscall-lal a call stack is legitnek látszik. Ez 2024-ben a minimum az Defender bypass felett."
+      },
+      {
+        name: "C2 infrastruktúra és OpSec",
+        time: "4–5 nap",
+        why: "Éles red teamben az infra lebukhat — tudni kell újraépíteni",
+        tasks: [
+          "Redirector setup: Apache/Nginx VPS-en C2 elé",
+          "Domain fronting elve és CDN-alapú C2 hiding",
+          "HTTPS C2 traffic: legitim domain-hoz hasonló user-agent, URI",
+          "DNS C2 channel: hogyan bújik meg DNS forgalomban",
+          "Burnable infrastructure: VPS + domain csere procedure",
+          "OpSec rules: ne használd saját IP-det, ne logolj be C2-re direkt",
+          "Redirector → C2 server szétválasztása — miért kritikus"
+        ],
+        resources: [
+          {n:"RedTeam.guide", u:"https://redteam.guide/docs/definitions"},
+          {n:"Cobalt Strike infra guide", u:"https://www.cobaltstrike.com/blog/infrastructure-for-ongoing-red-team-operations/"}
+        ],
+        hack: "Ha a blue team megtalálja a redirectort, az C2 server-t ne találják meg. A redirector feláldozható, a C2 nem. Ez az egyik legtöbbet elmulasztott red team OpSec alapelv."
+      },
+      {
+        name: "HTB Pro Lab: RastaLabs + CRTO",
+        time: "8–12 hét",
+        why: "Első teljes red team kampány tapasztalat",
+        tasks: [
+          "RastaLabs Pro Lab: evasion-focused AD környezet végig",
+          "Cybernetics Pro Lab (opcionális — nehezebb)",
+          "CRTO course: Zero-Point Security Cobalt Strike-alapú",
+          "Full kill chain dokumentálás: minden lépés, minden tool, minden output",
+          "Kliens-ready report megírása a labról",
+          "CRTO vizsga: 48 óra, 6 flag, Cobalt Strike"
+        ],
+        resources: [
+          {n:"HTB RastaLabs", u:"https://app.hackthebox.com/prolabs/overview/rastalabs"},
+          {n:"CRTO — Zero-Point Security", u:"https://training.zeropointsecurity.co.uk/courses/red-team-ops"},
+          {n:"Ired.team red team notes", u:"https://www.ired.team"}
+        ],
+        hack: "CRTO után látod miben más a red team vs pentest: nem csak 'jutok-e be', hanem 'észreveszik-e, mikor, hogyan reagálnak'. Ez a valódi red team mindset."
+      }
+    ]
+  },
+  {
+    id: 5,
+    name: "Phase 5 — Specialty Tracks",
+    sub: "Válassz 1–2-t · Specializáció ahol pénzt fogsz keresni",
+    color: "#22d3ee",
+    colorDim: "#22d3ee18",
+    cert: null,
+    topics: [
+      {
+        name: "Bug Bounty — web track",
+        time: "Folyamatos",
+        why: "Első pénz a skilledből — solo, bárhonnan",
+        tasks: [
+          "HackerOne és Bugcrowd account + program scope olvasása",
+          "Recon pipeline: subfinder → httpx → nuclei → manual",
+          "Nuclei custom template írása ismert CVE-re",
+          "Recon automation: bash/Python pipeline amit cronjob futtat",
+          "Első report megírása: CVSS score, PoC, impact, remediation",
+          "Kisebb scope-on kezdés: VDP (vulnerability disclosure program)",
+          "Duplicate elkerülés: shodan + cert.sh pre-recon"
+        ],
+        resources: [
+          {n:"HackerOne", u:"https://hackerone.com"},
+          {n:"Bugcrowd", u:"https://bugcrowd.com"},
+          {n:"Nuclei templates", u:"https://github.com/projectdiscovery/nuclei-templates"},
+          {n:"nahamsec recon", u:"https://www.youtube.com/@nahamsec"}
+        ],
+        hack: "Első payout-ig a legtöbbet a recon automation segít. Akinek jobb a subdomain-ek és endpoint-ok megtalálása, az talál ott is ahol mások már jártak és nem találtak semmit."
+      },
+      {
+        name: "Cloud hacking (AWS/Azure)",
+        time: "6–8 hét",
+        why: "A cégek cloud-ban vannak, a pentest is ott lesz",
+        tasks: [
+          "AWS IAM: policies, roles, privilege escalation paths",
+          "S3 bucket misconfig: public read, public write, ACL hibák",
+          "SSRF → EC2 metadata (169.254.169.254) → IAM cred",
+          "Pacu: AWS exploitation framework alaphasználat",
+          "CloudFox: AWS / Azure attack surface feltérképezés",
+          "Azure AD: service principal abuse, app registration hibák",
+          "Kubernetes: RBAC misconfig, pod escape, service account abuse"
+        ],
+        resources: [
+          {n:"HackTricks Cloud", u:"https://cloud.hacktricks.xyz/"},
+          {n:"Pacu AWS framework", u:"https://github.com/RhinoSecurityLabs/pacu"},
+          {n:"CloudFox", u:"https://github.com/BishopFox/cloudfox"},
+          {n:"flaws.cloud (AWS lab)", u:"http://flaws.cloud/"}
+        ],
+        hack: "flaws.cloud és flaws2.cloud ingyenes AWS pentest labor — kifejezetten erre csinálta Scott Piper. Az összes leckét elvégezve reális AWS misconfig tapasztalatot kapsz."
+      },
+      {
+        name: "Reverse engineering alapok",
+        time: "6–8 hét",
+        why: "Malware elemzés, custom exploit dev, CTF",
+        tasks: [
+          "x86/x64 assembly: registers, stack, calling convention",
+          "Ghidra setup és első binary elemzése",
+          "x64dbg: breakpoint, step over/into, memory inspect",
+          "Crackme feladatok: keygen, serial check bypass",
+          "Malware unpacking: UPX, custom packer felismerése",
+          "Anti-debug bypass: IsDebuggerPresent patch",
+          "String decryption: XOR loop keresése és futtatása"
+        ],
+        resources: [
+          {n:"Ghidra (NSA)", u:"https://ghidra-sre.org/"},
+          {n:"x64dbg", u:"https://x64dbg.com/"},
+          {n:"Crackmes.one", u:"https://crackmes.one/"},
+          {n:"OpenSecurityTraining2", u:"https://ost2.fyi/"}
+        ],
+        hack: "Ha egy EDR vendor patch-el egy bypass technikát, reverse engineering-gel érted meg mit változtattak — és miért nem működik többé a régi módszer. Ezért kell a RE a red teamernek is."
+      },
+      {
+        name: "Binary exploitation",
+        time: "8–10 hét",
+        why: "CVE íráshoz, LPE-hez, CTF pwn kategóriához",
+        tasks: [
+          "Stack buffer overflow: EIP overwrite, bad chars, shellcode",
+          "Return-oriented programming (ROP): gadget keresés, chain építés",
+          "Format string bug: %x, %n exploit",
+          "ASLR/NX/PIE bypass technikák",
+          "Heap alapok: malloc/free, chunk struktúra",
+          "pwntools library Pythonban",
+          "pwn.college platformon haladás"
+        ],
+        resources: [
+          {n:"pwn.college", u:"https://pwn.college/"},
+          {n:"pwntools docs", u:"https://docs.pwntools.com/"},
+          {n:"LiveOverflow YT", u:"https://www.youtube.com/@LiveOverflow"},
+          {n:"ROPEmporium", u:"https://ropemporium.com/"}
+        ],
+        hack: "Stack BO az OSCP-n is van (32-bit Windows). pwn.college ingyenes és a legjobb strukturált binary exploitation tananyag — Arizona State University csinálja."
+      }
+    ]
+  },
+  {
+    id: 6,
+    name: "Phase 6 — Real World Ops",
+    sub: "Folyamatos · Így válik pénzzé minden",
+    color: "#a78bfa",
+    colorDim: "#a78bfa18",
+    cert: null,
+    topics: [
+      {
+        name: "Report writing",
+        time: "Folyamatos",
+        why: "A kliens csak a reportot látja — ez a termék",
+        tasks: [
+          "Executive summary: nem-technikai olvasónak, business impact",
+          "Technical finding: CVSS score, proof of concept, lépések reprodukáláshoz",
+          "Remediation: konkrét, actionable, prioritizált",
+          "Evidence: screenshot, Burp request/response, tool output",
+          "HTB Pro Lab report megírása (ez a legjobb practice)",
+          "Saját report template kialakítása Markdown-ban",
+          "Egy published pentest report elolvasása és elemzése"
+        ],
+        resources: [
+          {n:"TCM report template", u:"https://github.com/hmaverickadams/TCM-Security-Sample-Pentest-Report"},
+          {n:"Published reports", u:"https://pentestreports.com/"},
+          {n:"CVSS calculator", u:"https://www.first.org/cvss/calculator/3.1"}
+        ],
+        hack: "Két pentester közül aki jobban ír reportot kap több munkát. A kliens fizet a reportért, nem a rootért. Sok junior ezt nem érti és csodálkozik miért nem hívják vissza."
+      },
+      {
+        name: "Freelance & első munkák",
+        time: "Párhuzamosan",
+        why: "A tudás csak akkor ér valamit ha pénzt is keresel vele",
+        tasks: [
+          "LinkedIn profil: OSCP, HTB rank, writeup linkek",
+          "GitHub: saját tool-ok, script-ek, writeup-ok",
+          "Első hideg megkeresések: kis cégek, startupok, VDP programok",
+          "Upwork / Freelancer profil pentest kategóriában",
+          "Lokális IT cégek megkeresése pentest alvállalkozásra",
+          "Bug bounty payout: első $100 — screenshot, motiváció",
+          "Pentest cég junior pozíció — ha nem solo akarsz menni"
+        ],
+        resources: [
+          {n:"TCM: Hacking your career", u:"https://academy.tcm-sec.com/"},
+          {n:"HackerOne directory", u:"https://hackerone.com/bug-bounty-programs"},
+          {n:"Bugcrowd university", u:"https://www.bugcrowd.com/hackers/bugcrowd-university/"}
+        ],
+        hack: "Első munkákat olcsón is vállald — referencia és tapasztalat. Egy aláírt NDA-s pentest projekt a LinkedIn-en többet ér mint 10 HTB box, mert mutatja hogy éles környezetben is megállsz."
+      },
+      {
+        name: "Cert roadmap ROI sorrendben",
+        time: "Menet közben",
+        why: "Papír nélkül is megy, de a jó certek ajtókat nyitnak",
+        tasks: [
+          "eJPT — beginner validáció, olcsó ($200), jó start",
+          "OSCP — a gold standard, minden pentest JD-ben szerepel",
+          "CRTO — red team ops, Cobalt Strike, AD focus",
+          "CRTE — AD deep dive, Altered Security lab",
+          "BSCP — PortSwigger web specialist cert",
+          "OSEP — advanced evasion, OffSec (OSCP után)"
+        ],
+        resources: [
+          {n:"eJPT — INE", u:"https://ine.com/learning/certifications/internal/elearnsecurity-junior-penetration-tester-cert"},
+          {n:"OSCP — OffSec", u:"https://www.offsec.com/courses/pen-200/"},
+          {n:"CRTO — Zero-Point", u:"https://training.zeropointsecurity.co.uk/courses/red-team-ops"},
+          {n:"CRTE — Altered Security", u:"https://www.alteredsecurity.com/redteamlab"}
+        ],
+        hack: "CEH, Security+, CISSP — skip. CEH papír cert, Security+ HR szűrőnek való, CISSP management not hacker. Az OSCP az egyetlen amit minden technical recruiter ismer és respektál."
+      }
+    ]
+  }
+];
+
+let done = new Set();
+let totalTasks = 0;
+
+function countTotal() {
+  let t = 0;
+  data.forEach(ph => ph.topics.forEach(tp => t += tp.tasks.length));
+  return t;
+}
+
+function updateProgress() {
+  totalTasks = countTotal();
+  const d = done.size;
+  const pct = totalTasks > 0 ? Math.round(d / totalTasks * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = d + ' / ' + totalTasks + ' feladat';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  const badge = document.getElementById('cert-badge');
+  if (pct >= 60) { badge.classList.add('show'); }
+  else { badge.classList.remove('show'); }
+}
+
+function toggleTask(key) {
+  if (done.has(key)) done.delete(key);
+  else done.add(key);
+  const el = document.getElementById('task-' + key);
+  const check = document.getElementById('check-' + key);
+  el.classList.toggle('done', done.has(key));
+  check.textContent = done.has(key) ? '✓' : '';
+  updateProgress();
+  const topicKey = key.split('-').slice(0,2).join('-');
+  updateTopicDot(topicKey);
+}
+
+function updateTopicDot(topicKey) {
+  const [pi, ti] = topicKey.split('-').map(Number);
+  const topic = data[pi].topics[ti];
+  const allDone = topic.tasks.every((_, j) => done.has(pi+'-'+ti+'-'+j));
+  const dot = document.getElementById('dot-'+topicKey);
+  if (dot) dot.classList.toggle('done', allDone);
+}
+
+function render() {
+  const main = document.getElementById('main');
+  data.forEach((ph, pi) => {
+    const phDiv = document.createElement('div');
+    phDiv.className = 'phase';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'phase-header';
+    hdr.style.borderLeftColor = ph.color;
+    hdr.style.borderLeftWidth = '3px';
+    hdr.style.borderLeftStyle = 'solid';
+    hdr.innerHTML = `
+      <div class="phase-num" style="background:${ph.colorDim};color:${ph.color}">0${ph.id}</div>
+      <div class="phase-info">
+        <div class="phase-name" style="color:${ph.color}">${ph.name}</div>
+        <div class="phase-sub">${ph.sub}</div>
+      </div>
+      <div class="phase-stats" id="pstats-${pi}">0/${ph.topics.reduce((a,t)=>a+t.tasks.length,0)}</div>
+      ${ph.cert ? `<div style="font-family:var(--mono);font-size:10px;padding:2px 7px;border:1px solid ${ph.color};color:${ph.color};border-radius:2px;margin-left:8px">→${ph.cert}</div>` : ''}
+      <span class="phase-chev" id="pchev-${pi}">▾</span>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'phase-body';
+    body.id = 'pbody-' + pi;
+
+    ph.topics.forEach((tp, ti) => {
+      const tDiv = document.createElement('div');
+      tDiv.className = 'topic';
+
+      const tHdr = document.createElement('div');
+      tHdr.className = 'topic-hdr';
+      tHdr.innerHTML = `
+        <div class="topic-dot" id="dot-${pi}-${ti}" style="color:${ph.color}"></div>
+        <div class="topic-name">${tp.name}</div>
+        <div class="topic-time">${tp.time}</div>
+        <span class="topic-chev" id="tchev-${pi}-${ti}">▾</span>
+      `;
+
+      const tBody = document.createElement('div');
+      tBody.className = 'topic-body';
+      tBody.id = 'tbody-'+pi+'-'+ti;
+
+      const tasksHtml = tp.tasks.map((task, j) => {
+        const key = `${pi}-${ti}-${j}`;
+        return `<div class="task" id="task-${key}" onclick="toggleTask('${key}')">
+          <div class="task-check" id="check-${key}"></div>
+          <div class="task-text">${task}</div>
+        </div>`;
+      }).join('');
+
+      const resHtml = tp.resources.map(r =>
+        `<a class="res" href="${r.u}" target="_blank">${r.n} ↗</a>`
+      ).join('');
+
+      tBody.innerHTML = `
+        <div class="sec">
+          <div class="sec-label">// feladatok</div>
+          <div class="tasks">${tasksHtml}</div>
+        </div>
+        <div class="sec">
+          <div class="sec-label">// erőforrások</div>
+          <div class="resources">${resHtml}</div>
+        </div>
+        <div class="hack-note">
+          <div class="hack-note-label">// hacking relevancia</div>
+          <div class="hack-note-text">${tp.hack}</div>
+        </div>
+      `;
+
+      tHdr.onclick = () => {
+        const open = tBody.classList.toggle('open');
+        document.getElementById('tchev-'+pi+'-'+ti).classList.toggle('open', open);
+      };
+
+      tDiv.appendChild(tHdr);
+      tDiv.appendChild(tBody);
+      body.appendChild(tDiv);
+    });
+
+    hdr.onclick = () => {
+      const open = body.classList.toggle('open');
+      document.getElementById('pchev-'+pi).classList.toggle('open', open);
+    };
+
+    phDiv.appendChild(hdr);
+    phDiv.appendChild(body);
+    main.appendChild(phDiv);
+  });
+
+  document.getElementById('pbody-0').classList.add('open');
+  document.getElementById('pchev-0').classList.add('open');
+
+  totalTasks = countTotal();
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
